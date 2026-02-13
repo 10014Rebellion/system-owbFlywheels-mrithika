@@ -34,7 +34,7 @@ public class owb extends SubsystemBase {
       mowbIO.setowbPID(pSlot, pKP, pKI, pKD);
     }
 
-    public Command setMotorCommand(double psetPoint){
+    public Command setMotorCommand(){
       return new FunctionalCommand (
         () ->{ //init
 
@@ -42,18 +42,12 @@ public class owb extends SubsystemBase {
         ()->{
 
           double encoderReading = mowbInputs.iowbVelocityRPS; //getting encoder reading
-          double error = Math.abs(encoderReading - psetPoint); //getting encoder reading - setpoint
-
-          if(error < 5) { // We're done! We're at the setpoint!
-            setowbVolts(0); // if we are at setpoint then set the voltage to zero
-          } // If its less than setpoint, go up!
-          else if (encoderReading < psetPoint){ // if we are less than the set point that we make it go up
-            setowbVolts(0.15);
+          double minRPS = 10;
+          double maxRPS = 100;
+          if(encoderReading < minRPS){
+            setowbVolts(maxRPS);
           }
-          else { // If its more than setopint, go down!
-            setowbVolts(-0.15); // if it is more than we make it go dow
 
-            }
         },
         (interrupted) -> {//end
           setowbVolts(0);
